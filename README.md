@@ -21,7 +21,7 @@ Fale e o texto sai escrito. Copie e cole em qualquer IA.
 
 Depois do deploy na Vercel, o link fica aqui:
 
-**https://falar-com-ia.vercel.app**
+**https://falar-com-ia-yl2n.vercel.app/**
 
 ---
 
