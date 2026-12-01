@@ -2,7 +2,6 @@
   <h1>🎤 Falar com a IA</h1>
   <p>Fale e cole em qualquer IA - Kiro, ChatGPT, Gemini</p>
 
-  <!-- Mostra se tá gravando ou parado, bem grande -->
   <div class="status" [ngClass]="statusClasse">{{ status }}</div>
   <div *ngIf="ouvindo" class="ouvindo">🔴 GRAVANDO - pode falar...</div>
   <div *ngIf="!ouvindo" class="parado">⏸️ PARADO</div>
@@ -13,10 +12,19 @@
   </button>
   <button class="btn-parar" [class.ativo]="!ouvindo" (click)="parar()">⏹️ Parar</button>
 
-  <textarea [(ngModel)]="texto" placeholder="O que você falar aparece aqui na hora..."></textarea>
+  <!-- SÓ 1 BALÃO, o texto vai escrevendo aqui dentro conforme você fala -->
+  <div class="chat">
+    <div *ngIf="!texto && !ouvindo" class="chat-vazio">
+      👋 Aperte Aperte e Fale e comece a falar, o texto vai aparecer aqui...
+    </div>
+    <div *ngIf="texto || ouvindo" class="bubble">
+      {{ texto }}<span *ngIf="textoAoVivo" class="aovivo-inline"> {{ textoAoVivo }}</span><span *ngIf="ouvindo"
+        class="cursor">▌</span>
+    </div>
+  </div>
+
   <p>{{ caracteres }} caracteres • {{ palavras }} palavras</p>
   <button class="btn-copiar" (click)="copiar()">📋 Copiar Texto</button>
   <button class="btn-limpar" (click)="limpar()">🗑️ Limpar</button>
   <button class="btn-baixar" (click)="baixar()">⬇️ Baixar .txt</button>
-  <div *ngFor="let h of historico" class="hist">{{ h }} <button (click)="copiarHistorico(h)">Copiar</button></div>
 </div>

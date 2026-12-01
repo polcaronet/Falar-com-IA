@@ -9,14 +9,17 @@
   color: #0f172a;
   text-align: center;
 }
+
 .card h1 {
   margin: 0 0 6px;
   font-size: 32px;
 }
+
 .card p {
   margin: 0 0 16px;
   color: #475569;
 }
+
 .status {
   background: #e0e7ff;
   color: #3730a3;
@@ -25,22 +28,27 @@
   font-weight: bold;
   margin: 16px 0;
 }
+
 .status.ok {
   background: #dcfce7;
   color: #166534;
 }
+
 .status.bad {
   background: #fee2e2;
   color: #991b1b;
 }
+
 .status.idle {
   background: #e2e8f0;
   color: #334155;
 }
+
 .status.gravando {
   background: #fee2e2;
   color: #991b1b;
 }
+
 .ouvindo {
   background: #ef4444;
   color: white;
@@ -51,6 +59,7 @@
   margin: 10px 0;
   animation: pisca 1s infinite;
 }
+
 .parado {
   background: #64748b;
   color: white;
@@ -59,6 +68,7 @@
   font-weight: bold;
   margin: 10px 0;
 }
+
 @keyframes pisca {
   0% {
     opacity: 1;
@@ -70,6 +80,7 @@
     opacity: 1;
   }
 }
+
 button {
   border: 0;
   border-radius: 999px;
@@ -80,50 +91,81 @@ button {
   cursor: pointer;
   color: white;
 }
+
 .btn-mic {
   background: #6366f1;
 }
+
 .btn-falar {
   background: #dc2626;
 }
+
 .btn-falar.gravando {
   background: #991b1b;
   opacity: 0.6;
 }
+
 .btn-parar {
   background: #334155;
 }
+
 .btn-parar.ativo {
   background: #0f172a;
 }
+
 .btn-copiar {
   background: #22c55e;
 }
+
 .btn-limpar {
   background: #64748b;
 }
+
 .btn-baixar {
   background: #0ea5e9;
 }
-textarea {
-  width: 100%;
-  height: 180px;
-  border-radius: 14px;
-  border: 2px solid #c7d2fe;
-  padding: 14px;
-  box-sizing: border-box;
-  font-size: 17px;
-  margin-top: 16px;
-  outline: none;
-}
-textarea:focus {
-  border-color: #6366f1;
-}
-.hist {
-  background: #f1f5f9;
-  padding: 12px;
-  border-radius: 12px;
-  margin-top: 10px;
+
+.chat {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+  min-height: 180px;
   text-align: left;
-  font-size: 14px;
+}
+
+.chat-vazio {
+  color: #94a3b8;
+  font-style: italic;
+  text-align: center;
+  padding: 40px 10px;
+}
+
+.bubble {
+  background: #dcfce7;
+  border-radius: 16px 16px 16px 4px;
+  padding: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #14532d;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.hist-bubble {
+  background: #e0e7ff;
+  color: #3730a3;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.aovivo-inline {
+  color: #b45309;
+}
+
+.cursor {
+  animation: pisca 0.8s infinite;
+  color: #dc2626;
+  font-weight: bold;
 }

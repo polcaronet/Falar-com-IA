@@ -11,12 +11,14 @@ import { FormsModule } from '@angular/forms';
 })
 export class AppComponent {
   texto = '';
+  textoAoVivo = '';
   ouvindo = false;
   status = 'Parado - aperte Permitir Microfone primeiro';
   statusClasse = 'idle';
   historico: string[] = [];
   private rec: any = null;
   private textoFinal = '';
+  private timer: any = null;
 
   get caracteres() { return this.texto.length; }
   get palavras() { return this.texto.trim() ? this.texto.trim().split(/\s+/).length : 0; }
@@ -38,45 +40,71 @@ export class AppComponent {
     if (!SR) { alert('Use o Chrome no celular ou no PC.'); return; }
     if (this.ouvindo) return;
 
-    // Marca na hora, sem esperar o onstart - tira o atraso
     this.ouvindo = true;
     this.status = '🔴 Ouvindo... pode falar';
     this.statusClasse = 'gravando';
-
-    this.rec = new SR();
-    this.rec.lang = 'pt-BR';
-    this.rec.continuous = true;
-    this.rec.interimResults = true;
-
-    this.rec.onstart = () => {
-      this.ouvindo = true;
-      this.status = '🔴 Ouvindo... pode falar';
-      this.statusClasse = 'gravando';
-    };
-
-    // Mostra o texto na hora, mesmo antes de terminar a frase
-    this.rec.onresult = (e: any) => {
-      let interim = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) this.textoFinal += r[0].transcript + ' ';
-        else interim += r[0].transcript;
-      }
-      this.texto = (this.textoFinal + interim).trim();
-    };
-
-    this.rec.onerror = (e: any) => { this.status = 'Erro: ' + e.error; this.statusClasse = 'bad'; };
-    this.rec.onend = () => { if (this.ouvindo) { try { this.rec.start(); } catch { } } };
+    this.textoAoVivo = '';
     this.textoFinal = this.texto ? this.texto + ' ' : '';
-    this.rec.start();
+
+    const iniciar = () => {
+      this.rec = new SR();
+      this.rec.lang = 'pt-BR';
+      this.rec.continuous = true;
+      this.rec.interimResults = true;
+
+      this.rec.onresult = (e: any) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) this.textoFinal += r[0].transcript + ' ';
+          else interim += r[0].transcript;
+        }
+        // Mostra na hora, no mesmo balão
+        this.texto = (this.textoFinal + interim).trim();
+        this.textoAoVivo = interim ? interim + ' ▌' : '';
+      };
+
+      this.rec.onerror = (e: any) => {
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          this.status = 'Erro: ' + e.error;
+          this.statusClasse = 'bad';
+        }
+      };
+
+      this.rec.onend = () => {
+        // Se ainda tá ouvindo, reinicia sozinho - isso solta o texto que tava preso
+        if (this.ouvindo) {
+          try { iniciar(); } catch { }
+        }
+      };
+
+      try { this.rec.start(); } catch { }
+    };
+
+    iniciar();
+
+    // A cada 4 segundos força ele a soltar o texto, mesmo você falando sem parar
+    this.timer = setInterval(() => {
+      if (this.ouvindo && this.rec) {
+        try { this.rec.stop(); } catch { }
+      }
+    }, 4000);
   }
 
   parar() {
     this.ouvindo = false;
-    this.status = '⏸️ Parado';
+    this.status = '⏸️ Parado - salvando última palavra...';
     this.statusClasse = 'idle';
-    if (this.rec) { try { this.rec.stop(); } catch { } }
-    if (this.texto.trim()) this.historico.unshift(this.texto.trim());
+    this.textoAoVivo = '';
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+
+    // Espera 1 segundo pro Chrome mandar a última palavra, o "agora", antes de parar
+    setTimeout(() => {
+      if (this.rec) { try { this.rec.stop(); } catch { } }
+      // Mantém tudo que apareceu, não descarta o "agora"
+      this.textoFinal = this.texto;
+      this.status = '⏸️ Parado';
+    }, 3500);
   }
 
   async copiar() {
@@ -86,7 +114,13 @@ export class AppComponent {
   }
 
   copiarHistorico(t: string) { navigator.clipboard.writeText(t); alert('Copiado!'); }
-  limpar() { this.texto = ''; this.textoFinal = ''; }
+
+  limpar() {
+    this.texto = '';
+    this.textoFinal = '';
+    this.textoAoVivo = '';
+  }
+
   baixar() {
     const blob = new Blob([this.texto], { type: 'text/plain' });
     const a = document.createElement('a');
