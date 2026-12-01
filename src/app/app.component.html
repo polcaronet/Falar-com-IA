@@ -1,13 +1,14 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <title>Falar com a IA - Conversão de Áudio em Texto</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-</head>
-<body>
-  <app-root></app-root>
-</body>
-</html>
+<div class="card">
+  <h1>🎤 Falar com a IA</h1>
+  <p>Fale e cole em qualquer IA - Kiro, ChatGPT, Gemini</p>
+  <div class="status" [ngClass]="statusClasse">{{ status }}</div>
+  <button (click)="permitirMicrofone()">🎤 Permitir Microfone</button>
+  <button (click)="falar()">▶️ Aperte e Fale</button>
+  <button (click)="parar()">⏹️ Parar</button>
+  <textarea [(ngModel)]="texto" placeholder="O que você falar aparece aqui..."></textarea>
+  <p>{{ caracteres }} caracteres • {{ palavras }} palavras</p>
+  <button (click)="copiar()">📋 Copiar Texto</button>
+  <button (click)="limpar()">🗑️ Limpar</button>
+  <button (click)="baixar()">⬇️ Baixar .txt</button>
+  <div *ngFor="let h of historico" class="hist">{{ h }} <button (click)="copiarHistorico(h)">Copiar</button></div>
+</div>
