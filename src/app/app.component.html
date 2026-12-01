@@ -1,14 +1,22 @@
 <div class="card">
   <h1>🎤 Falar com a IA</h1>
   <p>Fale e cole em qualquer IA - Kiro, ChatGPT, Gemini</p>
+
+  <!-- Mostra se tá gravando ou parado, bem grande -->
   <div class="status" [ngClass]="statusClasse">{{ status }}</div>
-  <button (click)="permitirMicrofone()">🎤 Permitir Microfone</button>
-  <button (click)="falar()">▶️ Aperte e Fale</button>
-  <button (click)="parar()">⏹️ Parar</button>
-  <textarea [(ngModel)]="texto" placeholder="O que você falar aparece aqui..."></textarea>
+  <div *ngIf="ouvindo" class="ouvindo">🔴 GRAVANDO - pode falar...</div>
+  <div *ngIf="!ouvindo" class="parado">⏸️ PARADO</div>
+
+  <button class="btn-mic" (click)="permitirMicrofone()">🎤 Permitir Microfone</button>
+  <button class="btn-falar" [class.gravando]="ouvindo" [disabled]="ouvindo" (click)="falar()">
+    {{ ouvindo ? '🔴 Ouvindo...' : '▶️ Aperte e Fale' }}
+  </button>
+  <button class="btn-parar" [class.ativo]="!ouvindo" (click)="parar()">⏹️ Parar</button>
+
+  <textarea [(ngModel)]="texto" placeholder="O que você falar aparece aqui na hora..."></textarea>
   <p>{{ caracteres }} caracteres • {{ palavras }} palavras</p>
-  <button (click)="copiar()">📋 Copiar Texto</button>
-  <button (click)="limpar()">🗑️ Limpar</button>
-  <button (click)="baixar()">⬇️ Baixar .txt</button>
+  <button class="btn-copiar" (click)="copiar()">📋 Copiar Texto</button>
+  <button class="btn-limpar" (click)="limpar()">🗑️ Limpar</button>
+  <button class="btn-baixar" (click)="baixar()">⬇️ Baixar .txt</button>
   <div *ngFor="let h of historico" class="hist">{{ h }} <button (click)="copiarHistorico(h)">Copiar</button></div>
 </div>
