@@ -1,2 +1,6 @@
 /* Falar com a IA - estilos globais */
-body { margin: 0; background: linear-gradient(135deg, #0f172a, #4c1d95, #0ea5e9); min-height: 100vh; }
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #0f172a, #4c1d95, #0ea5e9);
+  min-height: 100vh;
+}
