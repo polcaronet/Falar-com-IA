@@ -19,7 +19,7 @@ export class AppComponent {
   private rec: any = null;
   private textoFinal = '';
   private timer: any = null;
-
+  private reiniciarPendente: any = null;
   get caracteres() { return this.texto.length; }
   get palavras() { return this.texto.trim() ? this.texto.trim().split(/\s+/).length : 0; }
 
@@ -36,96 +36,98 @@ export class AppComponent {
   }
 
   falar() {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { alert('Use o Chrome no celular ou no PC.'); return; }
+    const SR = (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+
+    if (!SR) {
+      alert('Use um navegador compatível, como o Chrome.');
+      return;
+    }
     if (this.ouvindo) return;
 
     this.ouvindo = true;
     this.status = '🔴 Ouvindo... pode falar';
     this.statusClasse = 'gravando';
     this.textoAoVivo = '';
-    this.textoFinal = this.texto ? this.texto + ' ' : '';
+    this.textoFinal = this.texto ? this.texto.trimEnd() + ' ' : '';
 
     const iniciar = () => {
-      this.rec = new SR();
-      this.rec.lang = 'pt-BR';
-      this.rec.continuous = true;
-      this.rec.interimResults = true;
+      if (!this.ouvindo) return;
 
-      this.rec.onresult = (e: any) => {
+      const rec = new SR();
+      this.rec = rec;
+      rec.lang = 'pt-BR';
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onresult = (e: any) => {
         let interim = '';
+
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          const r = e.results[i];
-          if (r.isFinal) this.textoFinal += r[0].transcript + ' ';
-          else interim += r[0].transcript;
+          const resultado = e.results[i];
+          const trecho = resultado[0].transcript;
+
+          if (resultado.isFinal) {
+            this.textoFinal += trecho + ' ';
+          } else {
+            interim += trecho;
+          }
         }
-        // Mostra na hora, no mesmo balão
+
         this.texto = (this.textoFinal + interim).trim();
         this.textoAoVivo = interim ? interim + ' ▌' : '';
       };
 
-      this.rec.onerror = (e: any) => {
+      rec.onerror = (e: any) => {
         if (e.error !== 'no-speech' && e.error !== 'aborted') {
           this.status = 'Erro: ' + e.error;
           this.statusClasse = 'bad';
         }
       };
 
-      this.rec.onend = () => {
-        // Se ainda tá ouvindo, reinicia sozinho - isso solta o texto que tava preso
+      rec.onend = () => {
         if (this.ouvindo) {
-          try { iniciar(); } catch { }
+          // Dá um pequeno intervalo antes de reiniciar o reconhecimento.
+          this.reiniciarPendente = setTimeout(iniciar, 250);
+        } else {
+          this.textoAoVivo = '';
+          this.status = '⏸️ Parado';
+          this.statusClasse = 'idle';
         }
       };
 
-      try { this.rec.start(); } catch { }
+      try {
+        rec.start();
+      } catch (erro) {
+        console.error('Não foi possível iniciar o reconhecimento:', erro);
+      }
     };
 
     iniciar();
-
-    // A cada 4 segundos força ele a soltar o texto, mesmo você falando sem parar
-    this.timer = setInterval(() => {
-      if (this.ouvindo && this.rec) {
-        try { this.rec.stop(); } catch { }
-      }
-    }, 4000);
   }
 
   parar() {
+    if (!this.ouvindo) return;
+
     this.ouvindo = false;
-    this.status = '⏸️ Parado - salvando última palavra...';
+    this.status = '⏸️ Finalizando transcrição...';
     this.statusClasse = 'idle';
-    this.textoAoVivo = '';
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
 
-    // Espera 1 segundo pro Chrome mandar a última palavra, o "agora", antes de parar
-    setTimeout(() => {
-      if (this.rec) { try { this.rec.stop(); } catch { } }
-      // Mantém tudo que apareceu, não descarta o "agora"
-      this.textoFinal = this.texto;
+    if (this.reiniciarPendente) {
+      clearTimeout(this.reiniciarPendente);
+      this.reiniciarPendente = null;
+    }
+
+    // stop() permite que o navegador envie os resultados finais antes de encerrar.
+    if (this.rec) {
+      try {
+        this.rec.stop();
+      } catch (erro) {
+        console.error('Não foi possível parar o reconhecimento:', erro);
+        this.status = '⏸️ Parado';
+      }
+    } else {
       this.status = '⏸️ Parado';
-    }, 3500);
+    }
   }
-
-  async copiar() {
-    if (!this.texto.trim()) { alert('Fale primeiro.'); return; }
-    await navigator.clipboard.writeText(this.texto);
-    alert('Copiado! Agora cola em qualquer IA.');
-  }
-
-  copiarHistorico(t: string) { navigator.clipboard.writeText(t); alert('Copiado!'); }
-
-  limpar() {
-    this.texto = '';
-    this.textoFinal = '';
-    this.textoAoVivo = '';
-  }
-
-  baixar() {
-    const blob = new Blob([this.texto], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'falar-com-a-ia.txt';
-    a.click();
-  }
-}
+ }
