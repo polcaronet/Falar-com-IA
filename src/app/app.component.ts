@@ -130,4 +130,36 @@ export class AppComponent {
       this.status = '⏸️ Parado';
     }
   }
+
+  async copiar() {
+    if (!this.texto.trim()) {
+      alert('Fale primeiro.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(this.texto);
+      alert('Copiado! Agora cole onde quiser.');
+    } catch {
+      alert('Não foi possível copiar. Verifique as permissões do navegador.');
+    }
+  }
+
+  limpar() {
+    this.texto = '';
+    this.textoFinal = '';
+    this.textoAoVivo = '';
+  }
+
+  baixar() {
+    const blob = new Blob([this.texto], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'falar-com-a-ia.txt';
+    a.click();
+
+    URL.revokeObjectURL(url);
+  }
  }
